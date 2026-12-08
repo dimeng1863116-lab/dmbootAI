@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: dmbootAI
+  servlet:
+    multipart:
+      # 通用文件上传上限，按业务需要调整
+      max-file-size: 10MB
+      max-request-size: 10MB
+  sql:
+    init:
+      # 启动时执行 classpath 下的 schema.sql + data.sql（建表 + 种子数据）
+      # data.sql 使用 ON CONFLICT DO NOTHING，重复启动不会重复插入
+      mode: always
+      continue-on-error: true
+  datasource:
+    # 通过环境变量注入，禁止把真实密码写进仓库：
+    #   DB_URL / DB_USERNAME / DB_PASSWORD
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dm_boot_ai?currentSchema=public&stringtype=unspecified}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# JWT 配置：secret 必须通过环境变量 JWT_SECRET 注入（至少 32 字节的随机串），
+# 未设置时应用会在签发/解析 Token 时失败——这是故意的，避免弱密钥上线。
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration: 86400000 # 24小时 (毫秒)
+
+# 通用文件存储根目录（相对路径相对于启动工作目录），供后续业务模块使用
+app:
+  storage:
+    base-dir: ./data
+
+# 日志：保证本应用的日志（异常、启动横幅）一定输出到控制台，不开 DEBUG
+logging:
+  level:
+    com.example.dmboot: INFO
