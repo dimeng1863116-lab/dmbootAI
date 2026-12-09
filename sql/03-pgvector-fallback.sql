@@ -1,0 +1,11 @@
+-- pgvector 不可用时的退化口径（Day 7 执行，不阻塞 Day 1）
+-- 1) ai_knowledge_chunk.embedding 已由建表脚本自动建为 REAL[]（1024 维 float 数组）。
+-- 2) Day 7 检索退化：按 domain_id 取候选切片，在应用内计算余弦相似度，
+--    top-k=4、阈值 0.35 口径不变；数据量为演示规模（种子摘要 + 少量上传文档），
+--    全量扫描可接受，管理端检索测试接口标注 "fallback: app-side cosine"。
+-- 3) 若日后 pgvector 可装，迁移（需停写窗口，REAL[] -> vector(1024)）：
+--    CREATE EXTENSION IF NOT EXISTS vector;
+--    ALTER TABLE ai_knowledge_chunk
+--      ALTER COLUMN embedding TYPE vector(1024) USING embedding::vector(1024);
+--    CREATE INDEX IF NOT EXISTS idx_ai_knowledge_chunk_embedding
+--      ON ai_knowledge_chunk USING hnsw (embedding vector_cosine_ops);
