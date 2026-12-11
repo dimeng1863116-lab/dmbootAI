@@ -18,7 +18,7 @@ public class AiDomainConfig extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    /** 业务域唯一标识，如 green-building */
+    /** 业务域唯一标识，如 energy-platform */
     private String domainId;
 
     /** 业务域名称 */
